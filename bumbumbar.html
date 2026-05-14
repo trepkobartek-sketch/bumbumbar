@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bum Bum Bar 2.0 — Augustów</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5efe6;
+    --dark: #1a1008;
+    --amber: #d4870a;
+    --amber-light: #f0a830;
+    --rust: #b83c1a;
+    --warm-mid: #6b3d1e;
+    --text-muted: #7a6251;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.35;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 8vh;
+    position: relative;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 30%, rgba(212,135,10,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 80% at 10% 90%, rgba(184,60,26,0.22) 0%, transparent 60%),
+      var(--dark);
+    border-bottom: 1px solid rgba(212,135,10,0.25);
+    overflow: hidden;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(6rem, 20vw, 18rem);
+    line-height: 0.88;
+    color: var(--cream);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title span {
+    display: block;
+    color: var(--amber);
+    text-shadow: 0 0 60px rgba(212,135,10,0.4);
+  }
+
+  .hero-sub {
+    display: flex; align-items: center; gap: 3rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-rating {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+  }
+
+  .stars { color: var(--amber); letter-spacing: 2px; font-size: 1.2rem; }
+
+  .hero-info {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.9;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    padding: 0.9rem 2.8rem;
+    background: var(--amber);
+    color: var(--dark);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 0.25s, transform 0.2s;
+  }
+
+  .hero-cta:hover { background: var(--amber-light); transform: translateY(-2px); }
+
+  /* floating circles */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .blob-1 {
+    width: 520px; height: 520px;
+    top: -120px; right: -80px;
+    background: radial-gradient(circle, rgba(212,135,10,0.12) 0%, transparent 70%);
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+  .blob-2 {
+    width: 300px; height: 300px;
+    bottom: 10%; left: 45%;
+    background: radial-gradient(circle, rgba(184,60,26,0.1) 0%, transparent 70%);
+    animation: drift 11s 2s ease-in-out infinite alternate;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.4rem 5vw;
+    backdrop-filter: blur(12px);
+    background: rgba(26,16,8,0.7);
+    border-bottom: 1px solid rgba(212,135,10,0.12);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+    color: var(--amber);
+  }
+
+  .nav-links {
+    display: flex; gap: 2.5rem; list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s;
+  }
+
+  .nav-links a:hover { opacity: 1; color: var(--amber); }
+
+  /* ── SECTIONS SHARED ── */
+  section { padding: 10vh 5vw; }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    line-height: 1.15;
+    margin-bottom: 3rem;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+    align-items: center;
+    border-top: 1px solid rgba(212,135,10,0.15);
+  }
+
+  .about-text p {
+    font-size: 0.85rem;
+    line-height: 2;
+    color: rgba(245,239,230,0.75);
+    margin-bottom: 1.4rem;
+  }
+
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+  }
+
+  .stat-box {
+    background: rgba(212,135,10,0.06);
+    border: 1px solid rgba(212,135,10,0.15);
+    padding: 2rem 1.5rem;
+    transition: background 0.3s;
+  }
+
+  .stat-box:hover { background: rgba(212,135,10,0.12); }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--amber);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-desc {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── MENU ── */
+  #menu { border-top: 1px solid rgba(212,135,10,0.15); }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+  }
+
+  .menu-card {
+    background: rgba(245,239,230,0.03);
+    border: 1px solid rgba(212,135,10,0.12);
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .menu-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--amber), var(--rust));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .menu-card:hover { border-color: rgba(212,135,10,0.4); background: rgba(212,135,10,0.05); }
+  .menu-card:hover::before { transform: scaleX(1); }
+
+  .menu-icon {
+    font-size: 2rem; margin-bottom: 1rem;
+  }
+
+  .menu-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .menu-card p {
+    font-size: 0.72rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+  }
+
+  .menu-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--amber);
+    margin-top: 1rem;
+  }
+
+  /* ── REVIEWS ── */
+  #reviews { border-top: 1px solid rgba(212,135,10,0.15); }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+    margin-top: 1rem;
+  }
+
+  .review-card {
+    background: rgba(245,239,230,0.03);
+    border: 1px solid rgba(212,135,10,0.1);
+    padding: 2rem;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .review-card:hover { background: rgba(212,135,10,0.05); }
+
+  .review-quote {
+    font-family: 'DM Serif Display', serif;
+    font-size: 4rem;
+    line-height: 0.6;
+    color: var(--amber);
+    opacity: 0.4;
+    margin-bottom: 1rem;
+  }
+
+  .review-text {
+    font-size: 0.8rem;
+    line-height: 1.85;
+    color: rgba(245,239,230,0.8);
+    font-style: italic;
+    margin-bottom: 1.5rem;
+  }
+
+  .review-author {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .review-stars { color: var(--amber); font-size: 0.8rem; margin-bottom: 0.8rem; }
+
+  /* ── INFO / CONTACT ── */
+  #contact {
+    border-top: 1px solid rgba(212,135,10,0.15);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+    align-items: start;
+  }
+
+  .info-block { margin-bottom: 2.5rem; }
+
+  .info-block h4 {
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.6rem;
+  }
+
+  .info-block p, .info-block a {
+    font-size: 0.82rem;
+    line-height: 1.9;
+    color: rgba(245,239,230,0.7);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .info-block a:hover { color: var(--amber); }
+
+  .hours-row {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(212,135,10,0.08);
+    color: rgba(245,239,230,0.65);
+  }
+
+  .hours-row .day { text-transform: uppercase; letter-spacing: 0.1em; }
+  .hours-row .time { color: var(--amber-light); }
+
+  .map-placeholder {
+    background: rgba(212,135,10,0.06);
+    border: 1px solid rgba(212,135,10,0.2);
+    height: 260px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 1rem;
+    cursor: pointer;
+    transition: background 0.3s;
+    text-decoration: none;
+  }
+
+  .map-placeholder:hover { background: rgba(212,135,10,0.12); }
+
+  .map-placeholder span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.15em;
+    color: var(--amber);
+  }
+
+  .map-placeholder p {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid rgba(212,135,10,0.15);
+    padding: 3rem 5vw;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+  }
+
+  footer .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--amber);
+  }
+
+  footer p {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── DIVIDER ── */
+  .amber-line {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--amber), var(--rust));
+    margin-bottom: 2rem;
+  }
+
+  /* ── OPEN BADGE ── */
+  .open-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(184,60,26,0.5);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.8rem;
+  }
+
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--rust);
+    animation: pulse 1.5s infinite;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(20px, -30px) scale(1.05); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    #about, #contact { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hero-title { font-size: clamp(5rem, 22vw, 7rem); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">BUM BUM</div>
+  <ul class="nav-links">
+    <li><a href="#about">O nas</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#reviews">Opinie</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="hero-tag">Pub & Bar — Augustów, Kopernika 4</div>
+
+  <h1 class="hero-title">
+    BUM BUM<span>BAR 2.0</span>
+  </h1>
+
+  <div class="hero-sub">
+    <div class="hero-rating">
+      <div class="stars">★★★★★</div>
+      <div style="font-size:0.7rem; letter-spacing:0.15em; color:var(--text-muted); margin-top:0.3rem;">5.0 · 62 opinie</div>
+    </div>
+    <div class="hero-info">
+      <div>20–40 zł / os.</div>
+      <div>Otwarte od 16:00</div>
+      <div>505 813 011</div>
+    </div>
+    <a href="tel:505813011" class="hero-cta">Zadzwoń</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text">
+    <div class="section-label">O miejscu</div>
+    <h2 class="section-title">Klimat, który<br><em>czujesz od progu</em></h2>
+    <div class="amber-line"></div>
+    <p>Bum Bum Bar 2.0 to miejsce stworzone dla tych, którzy cenią dobry drink, wyjątkową atmosferę i profesjonalną obsługę. Znajdziesz nas w samym sercu Augustowa przy ulicy Kopernika 4.</p>
+    <p>Niezależnie czy wpadasz na chwilę, czy planujesz dłuższy wieczór — u nas zawsze poczujesz się jak u siebie. Fantastyczne koktajle, przemyślane jedzenie i klimat, którego nie zapomnisz.</p>
+    <a href="#contact" class="hero-cta" style="margin-top:1rem; display:inline-block;">Znajdź nas</a>
+  </div>
+
+  <div class="about-stats">
+    <div class="stat-box">
+      <div class="stat-num">5.0</div>
+      <div class="stat-desc">Ocena Google</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">62</div>
+      <div class="stat-desc">Opinie</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">20zł</div>
+      <div class="stat-desc">Cena od osoby</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">2.0</div>
+      <div class="stat-desc">Nowe oblicze baru</div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="section-label">Co serwujemy</div>
+  <h2 class="section-title">Menu</h2>
+  <div class="amber-line"></div>
+
+  <div class="menu-grid">
+    <div class="menu-card">
+      <div class="menu-icon">🍹</div>
+      <h3>Koktajle & Drinki</h3>
+      <p>Starannie komponowane koktajle z najlepszych składników. Od klasyków po autorskie propozycje barmana.</p>
+      <div class="menu-price">od 20 zł</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-icon">🍺</div>
+      <h3>Piwo & Alkohole</h3>
+      <p>Szeroki wybór piw rzemieślniczych i premium, wina oraz mocniejsze trunki dla koneserów.</p>
+      <div class="menu-price">od 12 zł</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-icon">🍔</div>
+      <h3>Jedzenie</h3>
+      <p>Fantastyczne przekąski i dania idealne do chilowania — sprawdzone przez stałych bywalców.</p>
+      <div class="menu-price">od 18 zł</div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-icon">☕</div>
+      <h3>Napoje bezalkoholowe</h3>
+      <p>Mocna kawa, świeże lemoniady i napoje dla tych, którzy wolą bez procentów.</p>
+      <div class="menu-price">od 8 zł</div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="section-label">Co mówią goście</div>
+  <h2 class="section-title">Opinie</h2>
+  <div class="amber-line"></div>
+
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-quote">"</div>
+      <p class="review-text">Nieziemski klimat, bardzo miła i profesjonalna obsługa, fantastyczne drinki i jedzenie. Będę wpadać tak często jak tylko mogę.</p>
+      <div class="review-author">Rafał Wyganowski · 2 miesiące temu</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-quote">"</div>
+      <p class="review-text">Petarda. Przyszedłem tam pierwszy raz a czułem się jakbym był w moim ulubionym miejscu od lat! Klimatyczne miejsce z jeszcze lepszą obsługą!</p>
+      <div class="review-author">Kuba M · Lokalny przewodnik · 2 miesiące temu</div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-quote">"</div>
+      <p class="review-text">Miejsce dobre do chilowania — obsługa extra, klimat lux. Polecam zatrzymać się na coś dobrego.</p>
+      <div class="review-author">Daniel Wasilewski · 3 miesiące temu</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div>
+    <div class="section-label">Znajdź nas</div>
+    <h2 class="section-title">Kontakt<br>&amp; Godziny</h2>
+    <div class="amber-line"></div>
+
+    <div class="info-block">
+      <h4>Adres</h4>
+      <p>ul. Kopernika 4<br>16-300 Augustów</p>
+    </div>
+
+    <div class="info-block">
+      <h4>Telefon</h4>
+      <a href="tel:505813011">505 813 011</a>
+    </div>
+
+    <div class="info-block">
+      <h4>Godziny otwarcia</h4>
+      <div class="hours-row"><span class="day">Pn – Czw</span><span class="time">16:00 – 24:00</span></div>
+      <div class="hours-row"><span class="day">Piątek</span><span class="time">16:00 – 02:00</span></div>
+      <div class="hours-row"><span class="day">Sobota</span><span class="time">14:00 – 02:00</span></div>
+      <div class="hours-row"><span class="day">Niedziela</span><span class="time">14:00 – 23:00</span></div>
+    </div>
+
+    <div class="open-badge">
+      <div class="dot"></div>
+      Dziś otwarte od 16:00
+    </div>
+  </div>
+
+  <div>
+    <a class="map-placeholder" href="https://maps.google.com/?q=Kopernika+4,+16-300+Augustów" target="_blank" rel="noopener">
+      <span>📍 Kopernika 4, Augustów</span>
+      <p>Otwórz w Google Maps</p>
+    </a>
+
+    <div style="margin-top:2px; background:rgba(212,135,10,0.06); border:1px solid rgba(212,135,10,0.15); padding:2rem;">
+      <h4 style="font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--amber);margin-bottom:1rem;">Dojazd</h4>
+      <p style="font-size:0.78rem;line-height:1.9;color:rgba(245,239,230,0.65);">Centrum Augustowa, blisko rynku. Parking dostępny w pobliżu. Doskonała lokalizacja — serce miasta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">BUM BUM BAR 2.0</div>
+  <p>Kopernika 4 · Augustów · 505 813 011</p>
+  <p>© 2025 Bum Bum Bar 2.0</p>
+</footer>
+
+</body>
+</html>
